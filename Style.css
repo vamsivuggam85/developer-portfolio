@@ -86,6 +86,7 @@ button {
     margin-bottom: 32px;
 }
 
+
 /* ================= HEADER ================= */
 
 .header {
@@ -151,6 +152,7 @@ button {
     color: var(--text);
 }
 
+
 /* ================= BUTTONS ================= */
 
 .btn {
@@ -184,6 +186,7 @@ button {
     color: var(--primary);
     border-color: var(--primary);
 }
+
 
 /* ================= HERO ================= */
 
@@ -239,6 +242,7 @@ button {
     font-weight: bold;
 }
 
+
 /* ================= ABOUT ================= */
 
 .about-card {
@@ -258,6 +262,7 @@ button {
 .about-card p:last-child {
     margin-bottom: 0;
 }
+
 
 /* ================= SKILLS ================= */
 
@@ -295,6 +300,7 @@ button {
     color: var(--muted);
     font-size: 14px;
 }
+
 
 /* ================= PROJECTS ================= */
 
@@ -353,65 +359,25 @@ button {
     margin-top: auto;
 }
 
-/* ================= PROJECT MODAL ================= */
 
-.modal {
-    display: none;
-    position: fixed;
-    inset: 0;
-    z-index: 200;
-    padding: 20px;
-    align-items: center;
-    justify-content: center;
-    background: rgba(0, 0, 0, 0.65);
-}
+/* ================= NEW PROJECT BUTTONS ================= */
 
-.modal.show {
+.project-actions {
     display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: auto;
 }
 
-.modal-content {
-    position: relative;
-    width: min(520px, 100%);
-    padding: 35px;
-    border-radius: 16px;
-    background: var(--card);
+.project-card h3 a {
     color: var(--text);
-    box-shadow: var(--shadow);
-    animation: modal-in 0.2s ease-out;
+    transition: color 0.2s;
 }
 
-.modal-content h2 {
-    margin-bottom: 15px;
-    padding-right: 20px;
+.project-card h3 a:hover {
+    color: var(--primary);
 }
 
-.modal-content > p:not(.eyebrow) {
-    color: var(--muted);
-    margin-bottom: 24px;
-}
-
-.modal-close {
-    position: absolute;
-    top: 10px;
-    right: 16px;
-    background: transparent;
-    border: none;
-    color: var(--text);
-    font-size: 30px;
-}
-
-@keyframes modal-in {
-    from {
-        opacity: 0;
-        transform: translateY(10px);
-    }
-
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
-}
 
 /* ================= EDUCATION ================= */
 
@@ -435,6 +401,7 @@ button {
 .resume-btn {
     margin-top: 12px;
 }
+
 
 /* ================= CONTACT ================= */
 
@@ -498,6 +465,7 @@ button {
     font-size: 14px;
 }
 
+
 /* ================= FOOTER ================= */
 
 .footer {
@@ -518,9 +486,11 @@ button {
     font-size: 13px;
 }
 
+
 /* ================= RESPONSIVE DESIGN ================= */
 
 @media (max-width: 800px) {
+
     .menu-btn {
         display: block;
     }
@@ -553,6 +523,7 @@ button {
 }
 
 @media (max-width: 550px) {
+
     .container {
         width: 90%;
     }
@@ -597,13 +568,10 @@ button {
         flex-direction: column;
         text-align: center;
     }
-
-    .modal-content {
-        padding: 28px 22px;
-    }
 }
 
 @media (prefers-reduced-motion: reduce) {
+
     *,
     *::before,
     *::after {
