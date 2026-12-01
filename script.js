@@ -1,44 +1,95 @@
 
 "use strict";
 
+
 /* ================= MOBILE MENU ================= */
 
 const menuButton = document.getElementById("menu-btn");
 const navLinks = document.querySelector(".nav-links");
 
+function closeMenu() {
+
+    if (!menuButton || !navLinks) {
+        return;
+    }
+
+    navLinks.classList.remove("active");
+
+    menuButton.setAttribute("aria-expanded", "false");
+    menuButton.setAttribute("aria-label", "Open navigation");
+
+    menuButton.textContent = "☰";
+}
+
 if (menuButton && navLinks) {
+
     menuButton.addEventListener("click", function () {
+
         const isOpen = navLinks.classList.toggle("active");
 
-        menuButton.setAttribute("aria-expanded", String(isOpen));
+        menuButton.setAttribute(
+            "aria-expanded",
+            String(isOpen)
+        );
+
         menuButton.setAttribute(
             "aria-label",
             isOpen ? "Close navigation" : "Open navigation"
         );
+
+        menuButton.textContent = isOpen ? "✕" : "☰";
+
     });
 
-    // Close the mobile menu when a navigation link is clicked.
+
+    // Close menu when a navigation link is clicked.
+
     navLinks.querySelectorAll("a").forEach(function (link) {
-        link.addEventListener("click", function () {
-            navLinks.classList.remove("active");
 
-            menuButton.setAttribute("aria-expanded", "false");
-            menuButton.setAttribute("aria-label", "Open navigation");
-        });
+        link.addEventListener("click", closeMenu);
+
     });
 
-    // Close the menu when the user clicks outside it.
+
+    // Close menu when clicking outside it.
+
     document.addEventListener("click", function (event) {
+
         if (
             !navLinks.contains(event.target) &&
             !menuButton.contains(event.target)
         ) {
-            navLinks.classList.remove("active");
-
-            menuButton.setAttribute("aria-expanded", "false");
-            menuButton.setAttribute("aria-label", "Open navigation");
+            closeMenu();
         }
+
     });
+
+
+    // Close menu when Escape is pressed.
+
+    document.addEventListener("keydown", function (event) {
+
+        if (
+            event.key === "Escape" &&
+            navLinks.classList.contains("active")
+        ) {
+            closeMenu();
+            menuButton.focus();
+        }
+
+    });
+
+
+    // Reset mobile menu when switching to desktop.
+
+    window.addEventListener("resize", function () {
+
+        if (window.innerWidth > 800) {
+            closeMenu();
+        }
+
+    });
+
 }
 
 
@@ -46,29 +97,197 @@ if (menuButton && navLinks) {
 
 const themeButton = document.getElementById("theme-btn");
 
-if (themeButton) {
+const themeStorageKey = "kv-portfolio-theme";
 
-    // Set the correct icon when the page loads.
-    const startsDark = document.body.classList.contains("dark-theme");
 
-    themeButton.textContent = startsDark ? "☀️" : "🌙";
+function applyTheme(theme) {
 
-    themeButton.setAttribute(
-        "aria-label",
-        startsDark ? "Switch to light theme" : "Switch to dark theme"
+    const isDark = theme === "dark";
+
+    document.body.classList.toggle(
+        "dark-theme",
+        isDark
     );
 
-    themeButton.addEventListener("click", function () {
-        const isDark = document.body.classList.toggle("dark-theme");
+    if (themeButton) {
 
-        themeButton.textContent = isDark ? "☀️" : "🌙";
+        themeButton.textContent = isDark ? "☀" : "☾";
 
         themeButton.setAttribute(
             "aria-label",
-            isDark ? "Switch to light theme" : "Switch to dark theme"
+            isDark
+                ? "Switch to light theme"
+                : "Switch to dark theme"
         );
-    });
+
+        themeButton.setAttribute(
+            "aria-pressed",
+            String(isDark)
+        );
+
+        themeButton.title = isDark
+            ? "Switch to light theme"
+            : "Switch to dark theme";
+
+    }
+
+    const themeColor = document.querySelector(
+        'meta[name="theme-color"]'
+    );
+
+    if (themeColor) {
+
+        themeColor.setAttribute(
+            "content",
+            isDark ? "#0b1120" : "#ffffff"
+        );
+
+    }
+
 }
+
+
+// Use light mode by default.
+// Restore saved preference when available.
+
+let savedTheme = "light";
+
+try {
+
+    const storedTheme = localStorage.getItem(themeStorageKey);
+
+    if (storedTheme === "dark" || storedTheme === "light") {
+        savedTheme = storedTheme;
+    }
+
+} catch (error) {
+
+    // Continue normally if localStorage is unavailable.
+
+}
+
+applyTheme(savedTheme);
+
+
+if (themeButton) {
+
+    themeButton.addEventListener("click", function () {
+
+        const isDark = document.body.classList.contains(
+            "dark-theme"
+        );
+
+        const newTheme = isDark ? "light" : "dark";
+
+        applyTheme(newTheme);
+
+        try {
+
+            localStorage.setItem(
+                themeStorageKey,
+                newTheme
+            );
+
+        } catch (error) {
+
+            // Theme still works without localStorage.
+
+        }
+
+    });
+
+}
+
+
+/* ================= ACTIVE NAVIGATION ================= */
+
+const navigationLinks = document.querySelectorAll(
+    '.nav-links a[href^="#"]'
+);
+
+const navigationSections = Array.from(navigationLinks)
+    .map(function (link) {
+
+        return document.getElementById(
+            link.getAttribute("href").substring(1)
+        );
+
+    })
+    .filter(Boolean);
+
+
+function updateActiveNavigation() {
+
+    let currentSection = "home";
+
+    const scrollPosition = window.scrollY + 150;
+
+    navigationSections.forEach(function (section) {
+
+        if (section.offsetTop <= scrollPosition) {
+            currentSection = section.id;
+        }
+
+    });
+
+    // Highlight contact when the user reaches the page bottom.
+
+    if (
+        window.scrollY + window.innerHeight >=
+        document.documentElement.scrollHeight - 5
+    ) {
+        currentSection = "contact";
+    }
+
+    navigationLinks.forEach(function (link) {
+
+        const isActive =
+            link.getAttribute("href") === "#" + currentSection;
+
+        link.classList.toggle("active", isActive);
+
+        if (isActive) {
+
+            link.setAttribute("aria-current", "location");
+
+        } else {
+
+            link.removeAttribute("aria-current");
+
+        }
+
+    });
+
+}
+
+
+let scrollScheduled = false;
+
+window.addEventListener(
+    "scroll",
+    function () {
+
+        if (!scrollScheduled) {
+
+            window.requestAnimationFrame(function () {
+
+                updateActiveNavigation();
+
+                scrollScheduled = false;
+
+            });
+
+            scrollScheduled = true;
+
+        }
+
+    },
+    { passive: true }
+);
+
+window.addEventListener("resize", updateActiveNavigation);
+
+updateActiveNavigation();
 
 
 /* ================= PROJECT LINKS ================= */
@@ -76,48 +295,73 @@ if (themeButton) {
 // All project links are handled directly in index.html.
 
 // PROJECT 01: CAB BOOKING MINI-SYSTEM
-// GitHub:
 // https://github.com/vamsivuggam85/cabbooking-api
 
 // PROJECT 02: TASK MANAGEMENT SYSTEM
-// Live Application:
+// Live Demo:
 // https://vamsivuggam85.github.io/Task-Manager/
 
-// GitHub Source Code:
+// Source Code:
 // https://github.com/vamsivuggam85/Task-Manager
 
 // PROJECT 03: SMART GROOMING PREDICTION
-// GitHub:
 // https://github.com/vamsivuggam85/smartgroompredection
 
 // No project modal or popup is required.
-// HTML anchor tags handle all project navigation.
 
 
 /* ================= CONTACT FORM ================= */
 
-// IMPORTANT:
-// Do not use event.preventDefault() here.
-// The browser must submit the form to FormSubmit using the action
-// attribute defined in index.html.
-
 const contactForm = document.getElementById("contactForm");
+const formStatus = document.getElementById("form-status");
 
 if (contactForm) {
+
+    const submitButton = contactForm.querySelector(
+        'button[type="submit"]'
+    );
+
     contactForm.addEventListener("submit", function () {
 
-        const submitButton = contactForm.querySelector(
-            'button[type="submit"]'
-        );
-
         if (submitButton) {
+
             submitButton.disabled = true;
             submitButton.textContent = "Sending...";
+
         }
 
-        // Let the browser submit the form normally.
-        // Do not reset the form or prevent submission here.
+        if (formStatus) {
+
+            formStatus.textContent =
+                "Submitting your message...";
+
+        }
+
+        // Do not use event.preventDefault().
+        // Allow the browser to submit the form normally.
+
     });
+
+
+    // Restore the button when returning to the portfolio.
+
+    window.addEventListener("pageshow", function () {
+
+        if (submitButton) {
+
+            submitButton.disabled = false;
+            submitButton.textContent = "Send Message →";
+
+        }
+
+        if (formStatus) {
+
+            formStatus.textContent = "";
+
+        }
+
+    });
+
 }
 
 
@@ -126,5 +370,7 @@ if (contactForm) {
 const yearElement = document.getElementById("current-year");
 
 if (yearElement) {
+
     yearElement.textContent = new Date().getFullYear();
+
 }
