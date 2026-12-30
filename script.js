@@ -1,4 +1,3 @@
-
 "use strict";
 
 
@@ -295,16 +294,20 @@ updateActiveNavigation();
 // All project links are handled directly in index.html.
 
 // PROJECT 01: CAB BOOKING MINI-SYSTEM
-// https://github.com/vamsivuggam85/cabbooking-api
+// https://github.com/vamsivkrishnavamsi/cabbooking-api
 
-// PROJECT 02: TASK MANAGEMENT SYSTEM
+// PROJECT 02: EMPLOYEE MANAGEMENT SYSTEM
+// Replace YOUR_EMPLOYEE_PROJECT_GITHUB_URL in index.html
+// with your actual Employee Management System repository URL.
+
+// PROJECT 03: TASK MANAGEMENT SYSTEM
 // Live Demo:
 // https://vamsivuggam85.github.io/Task-Manager/
 
 // Source Code:
 // https://github.com/vamsivuggam85/Task-Manager
 
-// PROJECT 03: SMART GROOMING PREDICTION
+// PROJECT 04: SMART GROOMING PREDICTION
 // https://github.com/vamsivuggam85/smartgroompredection
 
 // No project modal or popup is required.
